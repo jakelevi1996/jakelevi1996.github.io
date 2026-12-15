@@ -1,0 +1,66 @@
+\documentclass[12pt]{article}
+
+\usepackage[backref=page]{hyperref}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{subcaption}
+\usepackage{multirow}
+\usepackage{parskip}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{breakcites}
+\usepackage{tikz}
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+
+\geometry{a4paper, margin=1in}
+\graphicspath{{../..}}
+\usetikzlibrary{arrows.meta}
+\hbadness 10000
+\vbadness 10000
+\hfuzz 100pt
+\vfuzz 100pt
+\hyphenpenalty 10000
+\exhyphenpenalty 10000
+\tolerance 10000
+\emergencystretch 1em
+\clubpenalty 10000
+\widowpenalty 10000
+\allowdisplaybreaks
+
+\begin{document}
+
+\begin{center}
+    \LARGE
+    \textbf{What Happens If We Use AI Too Much?} \\
+    \vspace{12pt}
+    \normalsize
+    Jake Levi $\cdot$ \today
+\end{center}
+\vfill
+
+\setlength{\baselineskip}{1.4em}
+
+\emph{To appear in \url{https://thejewishstand.com}}.
+\vfill
+
+The news these days is full of stories about AI, although these stories focus largely on existential threats and cybersecurity, challenges which are intractable for any one person to solve. In this article I'll consider some more immediate questions about AI that each of us can address individually: what happens if we use AI too much? In light of the answer to this question, how should we use AI most effectively? People often talk about ``cognitive offloading'', but what does this \emph{actually mean}, and what should we do about it?
+
+Rather than talking about these questions abstractly, I'll start with a particular example which has recently been relevant to my career, and which (I hope) has broader applicability to many modern professions. I'm currently working towards a PhD in foundational AI, which requires many different skills, including being able to design scientific experiments in order to answer a research question. Designing experiments for my current project is tricky, and so, feeling somewhat overwhelmed by the complexity of the task, I wrote a description of the project and asked ChatGPT to design my experiments for me.
+
+ChatGPT returned a list of well-specified experiments. I could have taken this list, prepared the experiments, set them off to run on my computer, and come back later to see the results. But something about this felt wrong. The purpose of a PhD is not just to publish research papers and write a thesis, but also to learn the skills necessary to be a good researcher. If I blindly ran the experiments suggested by ChatGPT, or prompted some agents to do it for me, I'd be missing out on the opportunity to develop these skills for myself. But so what? Isn't this just the direction that the world is moving in? Why learn any skill that AI can (or soon will be able to) do better than any living human?
+
+There are several arguments both in favour of and against blindly following AI's suggestions. We'll first consider the obvious arguments, and crescendo towards the nuance. To avoid repeating myself again and again and to avoid repeating myself again and again, I'll denote ``Just Getting AI to Do It'' by the acronym JGAIDI.
+
+The most obvious argument in favour of JGAIDI is that it saves time. Well, we should be more precise: JGAIDI saves time \emph{in the short term}. The expression ``Buy cheap, buy twice'' comes to mind: if AI does a bad job quickly, it might cost us more time in the long term if we have to go back and do it again. This is not just a question of the capability of the AI we are using, but also the prompts that we imperfect humans give to AI. Provide a superhuman AI with a prompt which is missing important information, and the AI might return an answer which is perfect for the prompt it was given, but which fails to complete the task we had in mind. Success with AI depends not only on the capability of AI, but also on how we use it.
+
+\newpage
+
+The most obvious argument \emph{against} JGAIDI is that we lose the opportunity to develop skills for ourselves. At surface level, this argument is weak: what is the value of learning a skill, if AI can already do that skill better than you or I will ever be able to? But look deeper, and I think this argument has merit. We've just discussed how success with AI depends on how we use it. But how can we best direct AI to complete a complex task, or judge whether AI's work is sufficiently good, without having some level of expertise of our own? As an analogy, imagine replacing the CEO of a FTSE 100 company with an enthusiastic 5-year-old child. With the best employees in the world, that company will not fulfil its potential without sensible direction and vision from the top. Likewise, I would argue, learning a skill has value, regardless of the ever-increasing capability of AI, if for no other reason than to develop the expertise which we need to make better use of the AI that is available to us.
+
+The last argument I will discuss (leaving many further arguments to be pondered by the reader) is what we might call the ``slippery slope'' argument. Using AI is seductive. The more you use it, and are impressed by its capabilities, the more you are tempted to offload more of your tasks to AI, which impresses you even further, and before you know it you are slipping down the slope, and your dog is taking \emph{you} out for walks, rather than the other way round. Our muscles atrophy if we don't use them. Just because we (humanity) have invented machines to do manual labour for us, does not mean we should not strengthen our muscles in the gym. There is value in keeping our muscles healthy. Likewise, there is value in keeping our minds sharp, and offloading every possible task to AI leaves our minds like blunt pencils, and leaves us like clueless CEOs leading companies with no direction.
+
+Hopefully, I have persuaded you that we should not JGAIDI for every possible task. Does that mean we should not use AI at all? If we want to maximise our productivity in the long term, I think there is a sweet spot in how much we use AI, and in how exactly we use it (although I appreciate there are compelling ethical arguments for not using AI at all). Making the most effective use of AI could be a whole article of its own, but in the space remaining here, I'll mention one strategy I have recently found useful, which is AI-assisted \emph{brainstorming}. Rather than just getting AI to do an entire task for you, start by describing the task, and ask AI what are the important high-level considerations for such a task. Then ask AI to brainstorm some different options for top-level approaches to the task. If any seem promising, pick your favourite, and ask AI to brainstorm some options for the next level of detail. Keep going until you reach a level at which you are happy either to do the rest by yourself, or to just get AI to do the rest for you. What I like most about AI-assisted brainstorming is that the horse is still galloping, and you are still holding the reins.
+
+\end{document}
