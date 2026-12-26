@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Curvature bounds — interactive demo</title>
+<style>
+:root{color-scheme:light;--ink:#172533;--muted:#657485;--border:#dce3e8;--paper:#fff;--ground:#f5f7f8;--blue:#225dc6;--red:#d63743;--green:#008950;--purple:#a729bd}
+*{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button,select,input{color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+main{max-width:1500px;margin:auto;padding:38px 30px 50px}header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:24px}h1{font-size:clamp(27px,4vw,40px);font-weight:650;letter-spacing:-.035em;line-height:1.1;margin:0 0 10px}p{margin:0}header p{color:var(--muted);max-width:630px}.tabs{display:flex;border:1px solid var(--border);border-radius:10px;padding:4px;background:#e9eef1;gap:3px;flex-shrink:0}.tabs button{border:0;background:none;border-radius:7px;padding:9px 14px;color:var(--muted);white-space:nowrap;font-weight:550}.tabs button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 3px #192b3a19}
+.panel{background:var(--paper);border:1px solid var(--border);border-radius:13px;padding:20px;margin-bottom:18px}.controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px}.control{display:flex;flex-direction:column;gap:6px;flex:1;min-width:95px}.control.preset{min-width:210px;flex:2}.control label{font-size:12px;font-weight:650;color:var(--muted)}input[type=number],select{border:1px solid #ccd6de;border-radius:7px;padding:9px 10px;background:white;min-width:0;width:100%;font-variant-numeric:tabular-nums}button.action{background:white;border:1px solid #cbd5dd;border-radius:7px;padding:9px 13px;font-weight:600;font-size:13px}button.action:hover{background:#edf3f8}button.action.primary{background:#233b53;color:white;border-color:#233b53}button.action.primary:hover{background:#132b41}.options{display:flex;align-items:center;gap:20px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:14px;margin-top:18px;font-size:13px;color:var(--muted)}.options label{display:flex;align-items:center;gap:6px;cursor:pointer}.options input{accent-color:var(--blue)}.options .resolution{margin-left:auto;display:flex;align-items:center;gap:8px}.options input[type=range]{width:110px}.math{font-family:Georgia,"Times New Roman",serif;font-size:18px;letter-spacing:.01em}.formula{color:var(--muted);padding-top:14px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}.metric{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 16px}.metric span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.metric strong{font-size:22px;font-variant-numeric:tabular-nums;font-weight:650;letter-spacing:-.025em}
+.chart-panel{padding:14px 14px 18px}.chart-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 6px 13px}.legend{display:flex;gap:17px;flex-wrap:wrap;color:var(--muted);font-size:12px}.legend span{display:flex;align-items:center;gap:6px}.swatch{height:3px;width:23px;display:inline-block;border-radius:4px}.downloads{display:flex;gap:7px;flex-wrap:wrap}
+.plots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.plot{min-width:0}.plot svg{width:100%;height:auto;display:block}.comparison{display:grid;grid-template-columns:1fr 1fr;gap:17px}.group{min-width:0}.group+.group{border-left:1px solid var(--border);padding-left:16px}.group-title{margin:2px 8px 12px;font-size:13px;font-weight:650;color:var(--muted)}.comparison .plots{gap:4px;margin-bottom:12px}.comparison .plots:last-child{margin-bottom:0}
+.status{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:13px 15px;background:#f2f6fa;border-radius:8px;margin-top:12px;font-size:13px;color:var(--muted)}.status strong{font-size:14px;color:var(--ink)}.warning{padding:12px 14px;border:1px solid #efcf92;border-radius:8px;background:#fff7e6;color:#795715;margin-bottom:14px}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}th,td{padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}th{font-size:12px;color:var(--muted);font-weight:650}th:first-child,td:first-child{text-align:left}tr:last-child td{border-bottom:none}details summary{cursor:pointer;font-weight:600}details p{color:var(--muted);margin-top:12px}details .math{color:var(--ink);overflow-wrap:anywhere}.footer{font-size:12px;color:var(--muted);margin:18px 2px 0} [hidden]{display:none!important}
+@media(max-width:1100px){.comparison{grid-template-columns:1fr}.group+.group{border-left:0;padding-left:0;border-top:1px solid var(--border);padding-top:14px}}@media(max-width:700px){main{padding:24px 13px}header{flex-direction:column;gap:17px}.tabs{width:100%}.tabs button{flex:1;padding:9px 6px;font-size:13px}.panel{padding:14px}.controls{gap:11px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.metric{padding:10px 12px}.metric strong{font-size:20px}.options .resolution{margin-left:0}.chart-head{padding-left:0;padding-right:0}.legend{gap:10px}.plots{gap:2px}}@media(max-width:520px){.control.preset{flex-basis:100%}.plots{grid-template-columns:1fr}.plot svg{max-width:420px;margin:auto}.comparison .plots{border-bottom:1px solid var(--border)}}
+@media print{body{background:white}main{max-width:none;padding:0}header,.control-panel,.downloads,.footer,details{display:none!important}.panel,.metric{border:0;break-inside:avoid}.comparison{grid-template-columns:1fr 1fr}.group+.group{border:0;padding:0}.plots{grid-template-columns:repeat(3,minmax(0,1fr))}.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.chart-panel{padding:0}.plot svg{max-width:none} .status{background:none} }
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><h1>Curvature bounds</h1><p>Explore how minimum and maximum curvature constrain the distance to a true optimum.</p></div>
+<nav class="tabs" aria-label="View"><button id="exploreTab" aria-pressed="true">Explore a quartic</button><button id="compareTab" aria-pressed="false">Compare six profiles</button></nav>
+</header>
+<section class="panel control-panel" aria-label="Parameters">
+<div id="exploreControls" class="controls">
+<div class="control preset"><label for="preset">Starting example</label><select id="preset"></select></div>
+<div class="control"><label for="a">a</label><input id="a" type="number" step="1"></div>
+<div class="control"><label for="b">b</label><input id="b" type="number" step="1"></div>
+<div class="control"><label for="c">c</label><input id="c" type="number" step=".25"></div>
+<div class="control"><label for="d">d · initial gradient</label><input id="d" type="number" step=".25"></div>
+<div class="control"><label for="e">e · initial value</label><input id="e" type="number" step=".25"></div>
+<button class="action" id="reset">Reset</button>
+</div>
+<div id="compareControls" class="controls" hidden>
+<div class="control"><label for="cmin">Minimum curvature</label><input id="cmin" type="number" step=".25" value="1"></div>
+<div class="control"><label for="cmax">Maximum curvature</label><input id="cmax" type="number" step=".25" value="5"></div>
+<div class="control"><label for="dl">Initial gradient · left</label><input id="dl" type="number" step=".25" value="-2"></div>
+<div class="control"><label for="dr">Initial gradient · right</label><input id="dr" type="number" step=".25" value="-3"></div>
+<div class="control"><label for="y0">Initial objective</label><input id="y0" type="number" step=".25" value="0"></div>
+<button id="resetCompare" class="action">Reset</button>
+</div>
+<div class="formula math" id="formula">y(x) = ax⁴/24 + bx³/6 + cx²/2 + dx + e</div>
+<div class="options">
+<label><input type="checkbox" id="crop" checked> Fit axes to true curves</label>
+<label><input type="checkbox" id="intersection" checked> Show bound intersection</label>
+<label class="resolution">Resolution <input type="range" id="resolution" min="100" max="1200" step="100" value="400"><output id="resolutionValue">400</output></label>
+</div>
+</section>
+<div id="warning" class="warning" role="status" hidden></div>
+<section id="results" aria-label="Results">
+<div class="metrics" id="metrics" aria-live="polite"></div>
+<section class="panel chart-panel">
+<div class="chart-head">
+<div class="legend"><span><i class="swatch" style="background:var(--blue)"></i>True function</span><span><i class="swatch" style="background:var(--red)"></i>Minimum curvature</span><span><i class="swatch" style="background:var(--green)"></i>Maximum curvature</span></div>
+<div class="downloads"><button class="action" id="svg">SVG</button><button class="action" id="png">PNG</button><button class="action primary" id="pdf">Print / PDF</button></div>
+</div>
+<div id="charts"></div>
+<div class="status" id="status"></div>
+</section>
+<section class="panel table-wrap" id="tablePanel" hidden><table><thead><tr><th>Profile</th><th>Mean curvature</th><th>xᵢ</th><th>Red step</th><th>Green step</th><th>True minimiser</th></tr></thead><tbody id="tableBody"></tbody></table></section>
+</section>
+<details class="panel"><summary>Equations and interpretation</summary>
+<p class="math">Lᵣ(x) = y′(1) + cₘᵢₙ(x − 1), &nbsp; Lᵍ(x) = y′(0) + cₘₐₓx.</p>
+<p class="math">Mean curvature = y′(1) − y′(0), &nbsp; xᵢ = (mean curvature − cₘᵢₙ)/(cₘₐₓ − cₘᵢₙ).</p>
+<p>The two quadratic upper bounds integrate the gradient bounds from the same initial objective value. Dots indicate constrained minima on [0,1]; a minimum at an endpoint need not be stationary. For a strictly convex objective, the larger of the two bound-based steps is the tighter lower estimate of its minimiser. The curvature extrema and minima are computed independently of the display resolution.</p>
+</details>
+<p class="footer">All calculations take place in your browser. No external libraries, uploads or server calls.</p>
+</main>
+<script>
+"use strict";
+const B="#225dc6",R="#d63743",G="#008950",M="#a729bd",GREY="#788694";
+const $=id=>document.getElementById(id), clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const names=["1 · Increasing, convex curvature","2 · U-shaped curvature","3 · Decreasing, convex curvature","4 · Decreasing, concave curvature","5 · Inverted U-shaped curvature","6 · Increasing, concave curvature"];
+function presets(cmin=1,cmax=5,dl=-2,dr=-3,e=0){
+ const k=cmax-cmin;
+ return [[2*k,0,cmin,dl,e],[8*k,-4*k,cmax,dl,e],[2*k,-2*k,cmax,dl,e],[-2*k,0,cmax,dr,e],[-8*k,4*k,cmin,dr,e],[-2*k,2*k,cmin,dr,e]];
+}
+function objective(coeff){
+ const [a,b,c,d,e]=coeff;
+ return {a,b,c,d,e,y:x=>(((a*x/24+b/6)*x+c/2)*x+d)*x+e,dy:x=>((a*x/6+b/2)*x+c)*x+d,ddy:x=>(a*x/2+b)*x+c};
+}
+// Roots of curvature divide the gradient into monotonic intervals. Bisection
+// on those intervals finds every sign-changing stationary point and tests
+// zero-gradient extrema as well as both endpoints.
+function quadraticRoots(a,b,c){
+ if(a===0)return b===0?[]:[-c/b];
+ const disc=b*b-4*a*c;if(disc<0)return [];
+ const q=-.5*(b+(b>=0?1:-1)*Math.sqrt(disc));
+ return q===0?[-b/(2*a)]:[q/a,c/q];
+}
+function minimum(f){
+ const ends=[0,...quadraticRoots(f.a/2,f.b,f.c).filter(x=>x>0&&x<1),1].sort((a,b)=>a-b);
+ const candidates=[...ends];
+ for(let i=1;i<ends.length;i++){
+  let lo=ends[i-1],hi=ends[i],flo=f.dy(lo),fhi=f.dy(hi);
+  if((flo<0&&fhi>0)||(flo>0&&fhi<0)){
+   for(let j=0;j<64;j++){const m=(lo+hi)/2, fm=f.dy(m);if(fm===0){lo=hi=m;break}if((flo<0)===(fm<0)){lo=m;flo=fm}else hi=m}
+   candidates.push((lo+hi)/2);
+  }
+ }
+ return candidates.sort((a,b)=>a-b).reduce((best,x)=>f.y(x)<f.y(best)?x:best,0);
+}
+function quadMin(c,d){return c>0?clamp(-d/c,0,1):(.5*c+d<0?1:0)}
+function bounds(f){
+ const cv=[f.ddy(0),f.ddy(1)],vertex=-f.b/f.a;
+ if(f.a!==0&&vertex>0&&vertex<1)cv.push(f.ddy(vertex));
+ const cmin=Math.min(...cv),cmax=Math.max(...cv),dr=f.dy(1)-cmin,dg=f.dy(0),mean=f.dy(1)-dg;
+ const xi=cmax>cmin?clamp((dr-dg)/(cmax-cmin),0,1):null, yi=xi===null?null:dg+cmax*xi;
+ return {cmin,cmax,mean,xi,yi,xt:minimum(f),xr:quadMin(cmin,dr),xg:quadMin(cmax,dg),
+ red:x=>dr+cmin*x,green:x=>dg+cmax*x,qr:x=>f.e+dr*x+cmin*x*x/2,qg:x=>f.e+dg*x+cmax*x*x/2};
+}
+function fmt(x,d=4){
+ if(x===null)return "—";
+ if(Math.abs(x)>=1e5||(x!==0&&Math.abs(x)<1e-4))return x.toExponential(2);
+ return Number(x.toFixed(d)).toString();
+}
+function axisRange(values,zeroBottom=false){
+ let low=Math.min(...values),high=Math.max(...values);
+ if(zeroBottom&&low>=0)low=0;
+ const span=high-low||Math.max(1,Math.abs(high)*.1);
+ return [zeroBottom&&low===0?0:low-.09*span,high+.09*span];
+}
+function tickText(x){return Math.abs(x)<1e-10?"0":fmt(x,3)}
+function niceTicks(low,high){
+ const ideal=(high-low)/4, scale=10**Math.floor(Math.log10(ideal));
+ const step=[1,2,2.5,5,10].find(x=>x*scale>=ideal)*scale;
+ const ticks=[];
+ for(let i=Math.ceil(low/step-1e-10);i<=Math.floor(high/step+1e-10);i++)ticks.push(i*step);
+ return ticks;
+}
+const W=320,H=242;
+function plotSvg(f,b,kind,num,n,crop,show,uid){
+ const xs=Array.from({length:n+1},(_,i)=>i/n);
+ let funcs, markers, vals, title;
+ const sub=num==null?"":String(num).split("").map(x=>"₀₁₂₃₄₅₆₇₈₉"[Number(x)]).join("");
+ if(kind===0){
+  funcs=[f.y,b.qr,b.qg];markers=[[b.xt,f.y(b.xt),B],[b.xr,b.qr(b.xr),R],[b.xg,b.qg(b.xg),G]];
+  vals=crop?[...xs.map(f.y),f.y(b.xt)]:[...funcs.flatMap(fn=>xs.map(fn)),...markers.map(m=>m[1])];title="y"+sub+"(x)";
+ }else if(kind===1){
+  funcs=[f.dy,b.red,b.green];markers=[[b.xt,f.dy(b.xt),B],[b.xr,b.red(b.xr),R],[b.xg,b.green(b.xg),G]];
+  vals=[...xs.map(f.dy),0,...markers.map(m=>m[1])];if(!crop)vals.push(...funcs.slice(1).flatMap(fn=>xs.map(fn)));if(show&&b.xi!==null)vals.push(b.yi);title="y"+sub+"′(x)";
+ }else{
+  funcs=[f.ddy,()=>b.cmin,()=>b.cmax];markers=[];vals=[b.cmin,b.cmax];title="y"+sub+"″(x)";
+ }
+ const [low,high]=axisRange(vals,kind===2),left=57,top=30,right=W-12,bottom=H-35,px=x=>left+(right-left)*x,py=y=>bottom-(bottom-top)*(y-low)/(high-low);
+ const clipId="clip"+uid;
+ let s='<rect width="'+W+'" height="'+H+'" fill="white"/><text x="'+(W/2)+'" y="19" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="17" fill="#172533">'+title+'</text>';
+ s+='<defs><clipPath id="'+clipId+'"><rect x="'+left+'" y="'+top+'" width="'+(right-left)+'" height="'+(bottom-top)+'"/></clipPath></defs>';
+ for(const v of niceTicks(low,high)){const y=py(v);s+='<line x1="'+(left-4)+'" x2="'+left+'" y1="'+y+'" y2="'+y+'" stroke="#9aa8b3"/><text x="'+(left-7)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#536373">'+tickText(v)+'</text>'}
+ for(const x of [0,.5,1])s+='<line x1="'+px(x)+'" x2="'+px(x)+'" y1="'+bottom+'" y2="'+(bottom+4)+'" stroke="#9aa8b3"/><text x="'+px(x)+'" y="'+(bottom+18)+'" text-anchor="middle" font-size="11" fill="#536373">'+x.toFixed(1)+'</text>';
+ s+='<g clip-path="url(#'+clipId+')">';
+ if(kind===1)s+='<line x1="'+left+'" x2="'+right+'" y1="'+py(0)+'" y2="'+py(0)+'" stroke="'+M+'" stroke-width="1.4"/>';
+ if(kind===1&&show&&b.xi!==null)s+='<line x1="'+px(b.xi)+'" x2="'+px(b.xi)+'" y1="'+top+'" y2="'+bottom+'" stroke="'+GREY+'" stroke-dasharray="4 4"/>';
+ funcs.forEach((fn,i)=>{const d=xs.map((x,j)=>(j?"L":"M")+px(x).toFixed(2)+","+py(fn(x)).toFixed(2)).join(" ");s+='<path d="'+d+'" fill="none" stroke="'+[B,R,G][i]+'" stroke-width="2.3" stroke-linejoin="round"/>'});
+ for(const [x,y,color] of markers)s+='<circle cx="'+px(x)+'" cy="'+py(y)+'" r="4.5" fill="'+color+'" stroke="white" stroke-width=".65"><title>x = '+fmt(x,6)+', y = '+fmt(y,6)+'</title></circle>';
+ if(kind===1&&show&&b.xi!==null){const x=px(b.xi),y=py(b.yi);s+='<path d="M'+(x-4)+','+(y-4)+'l8,8M'+(x+4)+','+(y-4)+'l-8,8" stroke="'+GREY+'" stroke-width="2"/>'}
+ s+='</g><rect x="'+left+'" y="'+top+'" width="'+(right-left)+'" height="'+(bottom-top)+'" fill="none" stroke="#abb7c1" stroke-width="1"/>';
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" font-family="system-ui,sans-serif" role="img" aria-label="'+title+'">'+s+'</svg>';
+}
+let mode="explore",lastPlots=[];
+function values(ids){return ids.map(id=>$(id).value.trim()===""?NaN:Number($(id).value))}
+function setWarning(msg){$("warning").hidden=!msg;$("warning").textContent=msg||""}
+function metric(label,value,color){return '<div class="metric"><span>'+label+'</span><strong'+(color?' style="color:'+color+'"':'')+'>'+value+'</strong></div>'}
+function rowPlots(plots){return '<div class="plots">'+plots.map(p=>'<div class="plot">'+p+'</div>').join("")+'</div>'}
+function render(){
+ const compare=mode==="compare",n=Number($("resolution").value),crop=$("crop").checked,show=$("intersection").checked;
+ $("resolutionValue").textContent=n;
+ let coeffs;
+ if(compare){
+  const v=values(["cmin","cmax","dl","dr","y0"]);
+  if(!v.every(x=>Number.isFinite(x)&&Math.abs(x)<=1e8)||v[0]>=v[1]){setWarning("Enter finite values of magnitude at most 100 million, with maximum curvature greater than minimum curvature.");$("results").hidden=true;return}
+  coeffs=presets(...v);
+ }else{
+  const v=values(["a","b","c","d","e"]);
+  if(!v.every(x=>Number.isFinite(x)&&Math.abs(x)<=1e8)){setWarning("Enter finite coefficients of magnitude at most 100 million.");$("results").hidden=true;return}
+  coeffs=[v];
+ }
+ $("results").hidden=false;
+ const fs=coeffs.map(objective),bs=fs.map(bounds);
+ setWarning(bs.some(b=>b.cmin<0)?"Negative curvature: both functions still upper-bound the true gradient and objective, but the convex no-overshooting guarantee need not hold.":(bs.some(b=>b.cmin===0)?"The objective is convex but may not be strictly convex; minima need not be unique.":""));
+ lastPlots=fs.map((f,i)=>[0,1,2].map(k=>plotSvg(f,bs[i],k,compare?i+1:null,n,crop,show,i+"_"+k)));
+ if(!compare){
+  const b=bs[0],winner=Math.abs(b.xr-b.xg)<1e-10?"Tie":b.xr>b.xg?"Red":"Green";
+  $("metrics").innerHTML=metric("Minimum curvature",fmt(b.cmin))+metric("Mean curvature",fmt(b.mean))+metric("Maximum curvature",fmt(b.cmax))+metric("Intersection xᵢ",b.xi===null?"Coincident":fmt(b.xi,5));
+  $("charts").innerHTML=rowPlots(lastPlots[0]);
+  $("status").innerHTML='<strong>True minimiser: <span style="color:'+B+'">'+fmt(b.xt,5)+'</span></strong><span>Red: <strong style="color:'+R+'">'+fmt(b.xr,5)+'</strong></span><span>Green: <strong style="color:'+G+'">'+fmt(b.xg,5)+'</strong></span><span>Larger step: <strong>'+winner+'</strong></span>'+(b.xi!==null?'<span>Intersection yᵢ: <strong>'+fmt(b.yi,5)+'</strong></span>':'');
+ }else{
+  $("metrics").innerHTML=metric("Minimum curvature",fmt(bs[0].cmin))+metric("Maximum curvature",fmt(bs[0].cmax))+metric("Mean curvature · left",fmt(bs[0].mean))+metric("Mean curvature · right",fmt(bs[3].mean));
+  $("charts").innerHTML='<div class="comparison"><div class="group"><p class="group-title">Profiles 1–3 · xᵢ = '+fmt(bs[0].xi,5)+'</p>'+lastPlots.slice(0,3).map(rowPlots).join("")+'</div><div class="group"><p class="group-title">Profiles 4–6 · xᵢ = '+fmt(bs[3].xi,5)+'</p>'+lastPlots.slice(3).map(rowPlots).join("")+'</div></div>';
+  $("status").textContent="Within each group, the curvature extrema, mean curvature and gradient bounds are identical. The curvature profile — and hence the true minimiser — varies.";
+  $("tableBody").innerHTML=bs.map((b,i)=>'<tr><td>'+ (i+1)+'</td>'+[b.mean,b.xi,b.xr,b.xg,b.xt].map(x=>'<td>'+fmt(x,6)+'</td>').join("")+'</tr>').join("");
+ }
+ $("tablePanel").hidden=!compare;
+}
+function switchMode(next){
+ mode=next;const compare=next==="compare";
+ $("exploreTab").setAttribute("aria-pressed",String(!compare));$("compareTab").setAttribute("aria-pressed",String(compare));
+ $("exploreControls").hidden=compare;$("compareControls").hidden=!compare;$("formula").hidden=compare;render();
+}
+function applyPreset(){const c=presets()[Number($("preset").value)];["a","b","c","d","e"].forEach((id,i)=>$(id).value=c[i]);render()}
+$("preset").innerHTML=names.map((name,i)=>'<option value="'+i+'">'+name+'</option>').join("");
+$("preset").addEventListener("change",applyPreset);$("reset").addEventListener("click",applyPreset);
+$("resetCompare").addEventListener("click",()=>{["cmin","cmax","dl","dr","y0"].forEach((id,i)=>$(id).value=[1,5,-2,-3,0][i]);render()});
+$("exploreTab").addEventListener("click",()=>switchMode("explore"));$("compareTab").addEventListener("click",()=>switchMode("compare"));
+for(const id of ["a","b","c","d","e","cmin","cmax","dl","dr","y0","crop","intersection","resolution"])$(id).addEventListener("input",render);
+function exportSvg(){
+ const compare=mode==="compare",width=compare?6*W+32:3*W,height=(compare?3:1)*H+48;
+ let combined='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'" viewBox="0 0 '+width+' '+height+'" font-family="system-ui,sans-serif"><rect width="100%" height="100%" fill="white"/>';
+ lastPlots.forEach((row,i)=>row.forEach((p,k)=>{const x=(compare&&i>=3?3*W+32:0)+k*W,y=(compare?i%3:0)*H;combined+='<g transform="translate('+x+','+y+')">'+p+'</g>'}));
+ const start=width/2-290,y=height-22;
+ [[B,"True function"],[R,"Minimum curvature"],[G,"Maximum curvature"]].forEach(([color,label],i)=>{const x=start+i*200;combined+='<path d="M'+x+' '+(y-4)+'h25" stroke="'+color+'" stroke-width="3"/><text x="'+(x+31)+'" y="'+y+'" font-size="13" fill="#172533">'+label+'</text>'});
+ return {text:combined+"</svg>",width,height};
+}
+function download(blob,name){const a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$("svg").addEventListener("click",()=>download(new Blob([exportSvg().text],{type:"image/svg+xml;charset=utf-8"}),"curvature-bounds.svg"));
+$("png").addEventListener("click",()=>{const s=exportSvg(),url=URL.createObjectURL(new Blob([s.text],{type:"image/svg+xml;charset=utf-8"})),img=new Image();img.onload=()=>{const canvas=document.createElement("canvas");canvas.width=s.width*2;canvas.height=s.height*2;const ctx=canvas.getContext("2d");ctx.drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);canvas.toBlob(blob=>{if(blob)download(blob,"curvature-bounds.png")},"image/png")};img.onerror=()=>{URL.revokeObjectURL(url);alert("PNG export failed. Please use SVG or Print / PDF.")};img.src=url});
+$("pdf").addEventListener("click",()=>window.print());
+applyPreset();
+</script>
+</body>
+</html>
