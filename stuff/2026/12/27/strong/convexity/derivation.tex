@@ -33,7 +33,11 @@
 
 \begin{center}
     \LARGE
-    \textbf{Strong Convexity Derivation}
+    \setlength{\baselineskip}{1.5em}
+    \textbf{Strong Convexity Derivation} \\
+    \normalsize
+    \vspace{1em}
+    Jake Levi $\cdot$ \today
 \end{center}
 \vspace{0.5em}
 First we note the following results, which are illustrated in Figure \ref{fig:linear integrals}:
@@ -47,8 +51,7 @@ Suppose we have a twice continuously differentiable function $f:\mathbb{R}\right
 \end{align}
 Then, for any $a\le b$, we can derive a quadratic upper bound on $f(z)$ for all $z\in[\,a,b\,]$. We start by deriving a bound on the gradients:
 \begin{align}
-    (\forall s \le t) \quad f^{\prime}(t) - f^{\prime}(s) &= \int_{s}^{t}dx\left[ \frac{d}{d x}\Bigl[ f^{\prime}(x) \Bigr] \right] \\
-    &= \int_{s}^{t}dx\,\Bigl[\, f^{\prime\prime}(x) \,\Bigr] \\
+    (\forall s \le t) \quad f^{\prime}(t) - f^{\prime}(s) &= \int_{s}^{t}dx\,\Bigl[\, f^{\prime\prime}(x) \,\Bigr] \\
     &\ge \int_{s}^{t}dx\,\Bigl[\, m \,\Bigr] \\
     &= m\, (t-s) \\
     \Rightarrow\quad (\forall s \le t) \quad f^{\prime}(t) &\ge f^{\prime}(s) + m\, (t-s)
