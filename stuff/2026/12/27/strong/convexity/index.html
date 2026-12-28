@@ -55,15 +55,45 @@
   a { color: #2851c3; text-underline-offset: 3px; }
   object { width: 100%; height: 82vh; min-height: 500px; border: 1px solid var(--border); border-radius: 6px; background: #f5f7fa; }
   @media(max-width: 850px) {
+    main { display: flex; flex-direction: column; padding: 16px 12px 30px; }
+    main > h1 { order: 0; }
+    main > .intro { order: 1; margin-bottom: 12px; font-size: 13px; }
+    main > .plots { order: 2; }
+    main > .legend { order: 3; margin: 12px 0; gap: 6px 15px; font-size: 12px; }
+    main > .parameters { order: 4; }
+    main > .proof { order: 5; }
+    main > .pdf { order: 6; }
     .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .primary-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    .plots { grid-template-columns: 1fr; }
-    canvas { height: 320px; }
+    .plots { grid-template-columns: 1fr; gap: 6px; }
+    .plot { padding: 5px 8px 2px; }
+    .plot h3 { font-size: 17px; margin: 0; }
+    canvas { height: 155px; height: clamp(125px, 18.5svh, 190px); }
+
+    /* Only the primary sliders travel with the viewport. The slot
+       keeps the normal panel's height stable while they are docked. */
+    .primary-controls.docked {
+      position: fixed; z-index: 20; left: 0; right: 0; bottom: 0;
+      display: grid; grid-template-columns: 1fr; gap: 2px;
+      padding: 6px 16px calc(6px + env(safe-area-inset-bottom, 0px));
+      background: #fff; border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 18px #20293818;
+    }
+    .primary-controls.docked .control {
+      display: grid; grid-template-columns: 32px minmax(0,1fr) 47px;
+      gap: 10px; align-items: center; min-height: 29px;
+    }
+    .primary-controls.docked label { display: contents; }
+    .primary-controls.docked label > span { grid-column: 1; grid-row: 1; }
+    .primary-controls.docked .symbol { font-size: 18px; }
+    .primary-controls.docked small { display: none; }
+    .primary-controls.docked input { grid-column: 2; grid-row: 1; margin: 0; height: 25px; }
+    .primary-controls.docked output { grid-column: 3; grid-row: 1; text-align: right; font-size: 14px; }
   }
   @media(max-width: 480px) {
     main { padding: 18px 12px 30px; }
     .card { padding: 14px; }
-    .plot { padding: 10px 2px 4px; }
+    .plot { padding: 5px 4px 2px; }
     .controls { gap: 18px 14px; }
     .primary-controls { grid-template-columns: 1fr; gap: 14px; }
     .secondary-panel { padding: 12px; }
@@ -76,11 +106,11 @@
 <main>
   <h1>Strong convexity</h1>
   <p class="intro">Quadratic upper and lower bounds for a quartic function.</p>
-  <section class="card">
+  <section class="card parameters">
     <div class="toolbar"><h2>Parameters</h2><button id="reset">Reset defaults</button></div>
-    <div class="controls primary-controls" id="primaryControls"></div>
+    <div id="primarySlot"><div class="controls primary-controls" id="primaryControls"></div></div>
     <div class="secondary-panel">
-      <h3 class="secondary-heading">Other parameters</h3>
+      <h3 class="secondary-heading">Additional parameters</h3>
       <div class="controls" id="secondaryControls"></div>
     </div>
     <p class="note">The sliders maintain a &lt; m<sub>x</sub> &lt; b and m ≤ c<sub>a</sub>, so m is the exact minimum curvature on the interval.</p>
@@ -112,6 +142,7 @@
 <script>
 "use strict";
 
+// The HTML and PDF are adjacent, both locally and on GitHub Pages.
 const pdfUrl = "./derivation.pdf";
 document.getElementById("pdfViewer").data = pdfUrl;
 for (const id of ["pdfLink", "pdfFallback"]) document.getElementById(id).href = pdfUrl;
@@ -194,7 +225,8 @@ function plot(id, M, config) {
   const padding=config.padding ?? .09;
   lo-=span*padding; hi+=span*padding;
   if(config.zeroFloor && Math.min(...values)>=0) lo=0;
-  const margin={l:53,r:12,t:12,b:34};
+  const compact=window.matchMedia("(max-width: 850px)").matches;
+  const margin=compact?{l:51,r:10,t:7,b:24}:{l:53,r:12,t:12,b:34};
   const W=w-margin.l-margin.r, H=h-margin.t-margin.b;
   const X=x=>margin.l+(x-a)/(b-a)*W;
   const Y=y=>margin.t+(hi-y)/(hi-lo)*H;
@@ -267,8 +299,45 @@ function render() {
   document.getElementById("gValue").textContent=fmt(G);
   document.getElementById("gapValue").textContent=fmt(q(z)-f(z));
 }
-new ResizeObserver(render).observe(document.querySelector(".plots"));
+const plots = document.querySelector(".plots");
+const primarySlot = document.getElementById("primarySlot");
+const mobile = window.matchMedia("(max-width: 850px)");
+let dockLayoutWidth = window.innerWidth;
+function undock() {
+  primaryControls.classList.remove("docked");
+  primarySlot.style.minHeight = "";
+}
+function updateDock() {
+  // Re-measure the natural slot when the responsive layout changes width.
+  if (window.innerWidth !== dockLayoutWidth) {
+    undock();
+    dockLayoutWidth = window.innerWidth;
+  }
+  const rect = plots.getBoundingClientRect();
+  const slot = primarySlot.getBoundingClientRect();
+  const viewportHeight = window.innerHeight;
+  const graphsVisible = rect.bottom > 0 && rect.top < viewportHeight;
+  // Return the controls as soon as their normal position fits on screen,
+  // rather than waiting for the last graph to scroll entirely out of view.
+  const inlineFits = slot.bottom <= viewportHeight;
+  const dock = mobile.matches && graphsVisible && !inlineFits;
+  if (dock && !primaryControls.classList.contains("docked")) {
+    primarySlot.style.minHeight = primaryControls.offsetHeight + "px";
+    primaryControls.classList.add("docked");
+  } else if (!dock && primaryControls.classList.contains("docked")) {
+    undock();
+  }
+}
+let dockFrame = 0;
+function scheduleDock() {
+  if (dockFrame) return;
+  dockFrame = requestAnimationFrame(() => { dockFrame = 0; updateDock(); });
+}
+window.addEventListener("scroll", scheduleDock, {passive:true});
+window.addEventListener("resize", scheduleDock, {passive:true});
+new ResizeObserver(() => { render(); scheduleDock(); }).observe(plots);
 render();
+updateDock();
 </script>
 </body>
 </html>
