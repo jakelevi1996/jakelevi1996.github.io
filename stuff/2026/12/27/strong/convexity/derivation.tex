@@ -1,0 +1,103 @@
+\documentclass[12pt]{article}
+
+\usepackage[backref=page]{hyperref}
+\usepackage{geometry}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{subcaption}
+\usepackage{multirow}
+\usepackage{parskip}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{breakcites}
+\usepackage{tikz}
+
+\geometry{a4paper, margin=1in}
+\graphicspath{{../../../../../..}}
+\usetikzlibrary{arrows.meta}
+\hbadness 10000
+\vbadness 10000
+\hfuzz 100pt
+\vfuzz 100pt
+\hyphenpenalty 10000
+\exhyphenpenalty 10000
+\tolerance 10000
+\clubpenalty 10000
+\widowpenalty 10000
+\emergencystretch 1em
+\allowdisplaybreaks
+
+\begin{document}
+
+\setlength{\baselineskip}{1.5em}
+
+\begin{center}
+    \LARGE
+    \textbf{Strong Convexity Derivation}
+\end{center}
+\vspace{0.5em}
+First we note the following results, which are illustrated in Figure \ref{fig:linear integrals}:
+\begin{align}
+    \int_{a}^{b}dx\Bigl[\,x-a\,\Bigr] &= \frac{1}{2}\,(b-a)^2 \qquad & \qquad
+    \int_{a}^{b}dx\Bigl[\,b-x\,\Bigr] &= \frac{1}{2}\,(b-a)^2
+\end{align}
+Suppose we have a twice continuously differentiable function $f:\mathbb{R}\rightarrow \mathbb{R}$ with gradient $f^\prime$ and curvature $f^{\prime\prime}$, and suppose the following bound applies to $f^{\prime\prime}$, for some $m\in \mathbb{R}$:
+\begin{align}
+    (\forall x \in \mathbb{R}) \quad f^{\prime\prime}(x) \ge m
+\end{align}
+Then, for any $a\le b$, we can derive a quadratic upper bound on $f(z)$ for all $z\in[\,a,b\,]$. We start by deriving a bound on the gradients:
+\begin{align}
+    (\forall s \le t) \quad f^{\prime}(t) - f^{\prime}(s) &= \int_{s}^{t}dx\left[ \frac{d}{d x}\Bigl[ f^{\prime}(x) \Bigr] \right] \\
+    &= \int_{s}^{t}dx\,\Bigl[\, f^{\prime\prime}(x) \,\Bigr] \\
+    &\ge \int_{s}^{t}dx\,\Bigl[\, m \,\Bigr] \\
+    &= m\, (t-s) \\
+    \Rightarrow\quad (\forall s \le t) \quad f^{\prime}(t) &\ge f^{\prime}(s) + m\, (t-s)
+\end{align}
+We now consider $x\in[\,a,z\,]$ and $x\in[\,z,b\,]$ separately, and derive bounds on $f^\prime(z)$:
+\begin{align*}
+    x &\le z &
+    z &\le x \\
+    f^\prime(x) &\le f^\prime(z) - m\,(z-x) &
+    f^\prime(x) &\ge f^\prime(z) + m\,(x-z) \\
+    f(z) - f(a) &= \int_{a}^{z}dx\,\Bigl[\, f^{\prime}(x) \,\Bigr] &
+    f(b) - f(z) &= \int_{z}^{b}dx\,\Bigl[\, f^{\prime}(x) \,\Bigr] \\
+    &\le \int_{a}^{z}dx\,\Bigl[\, f^{\prime}(z) - m\,(z-x) \,\Bigr] &
+    &\ge \int_{z}^{b}dx\,\Bigl[\, f^{\prime}(z) + m\,(x-z) \,\Bigr] \\
+    &= f^{\prime}(z)\, (z-a) - \frac{m}{2}\,(z-a)^2 &
+    &= f^{\prime}(z)\, (b-z) + \frac{m}{2}\,(b-z)^2
+\end{align*}
+We can multiply these bounds by $(b-z)$ and $(z-a)$ respectively, combine to eliminate $f^\prime(z)$, and rearrange into a bound on $f(z)$:
+\begin{align}
+    \biggl(f(z)-f(a) + \frac{m}{2}\,(z-a)^2 \biggr)\,(b-z)  &\le \biggl(f(b)-f(z) - \frac{m}{2}\,(b-z)^2 \biggr)\,(z-a) \\
+    f(z)\,\Bigl( (b-z) + (z-a) \Bigr) &\le f(a)\,(b-z) + f(b)\,(z-a) \nonumber \\
+    &\qquad - \frac{m}{2}\,(b-z)\,(z-a)\,\Bigl( (b-z) + (z-a) \Bigr) \\
+    f(z) &\le \frac{f(a)\,(b-z) + f(b)\,(z-a)}{b-a} \nonumber \\
+    &\qquad - \frac{m}{2}\,(b-z)\,(z-a) \label{eq:strong convexity ITO z}
+\end{align}
+Lastly, we can express this in terms of an interpolation coefficient $\alpha\in[\,0,1\,]$:
+\begin{align}
+    \alpha &= \frac{z-a}{b-a} \\
+    z-a &= \alpha\,(b-a) \\
+    z &= a + \alpha\,(b-a) \\
+    b - z &= (1-\alpha)\,(b-a)
+\end{align}
+Combining with Equation \ref{eq:strong convexity ITO z}:
+\begin{align}
+    \setlength{\fboxsep}{2em}
+    \boxed{
+        \setlength{\baselineskip}{4em}
+        \begin{gathered}
+            (\forall x \in \mathbb{R}) \quad f^{\prime\prime}(x) \ge m \qquad\qquad a \le b \qquad\qquad \alpha \in [\,0,1\,] \\
+            \Rightarrow\quad f\Bigl( a + \alpha\,(b-a) \Bigr) \le (1-\alpha)\,f(a) + \alpha\,f(b) - \frac{m}{2}\,\alpha\,(1-\alpha)\,(b-a)^2
+        \end{gathered}
+    }
+\end{align}
+
+\begin{figure}[b]
+    \centering
+    \includegraphics[width=\textwidth]{stuff/2026/12/27/strong/convexity/linear_integrals.pdf}
+    \caption{Integrals of $x-a$ and $b-x$ for $x\in [\,a, b\,]$}
+    \label{fig:linear integrals}
+\end{figure}
+
+\end{document}

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strong convexity — quadratic bounds</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #202938; --muted: #667085; --border: #dde3eb;
+    --blue: #1935d7; --cyan: #00d8f0; --purple: #a620dd;
+    --red: #dc4141; --green: #15994b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #f6f8fb; color: var(--ink); }
+  main { max-width: 1450px; margin: 0 auto; padding: 32px 24px 48px; }
+  h1 { font-size: clamp(25px, 3vw, 36px); font-weight: 650; letter-spacing: -.035em; margin: 0 0 4px; }
+  h2 { font-size: 20px; letter-spacing: -.02em; margin: 0; }
+  .intro { margin: 0 0 24px; color: var(--muted); }
+  .card { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 28px; }
+  .primary-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 36px; }
+  .primary-controls .symbol { font-size: 24px; }
+  .primary-controls output { font-size: 18px; }
+  .primary-controls input[type=range] { height: 22px; margin-top: 14px; }
+  .secondary-panel { background: #edf0f5; border: 1px solid #e2e7ee; padding: 16px; border-radius: 8px; margin-top: 20px; }
+  .secondary-heading { font-size: 12px; font-weight: 600; color: #586476; margin: 0 0 12px; }
+  .secondary-panel .control small { font-size: 11px; }
+  .control { min-width: 0; }
+  .control label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .control .symbol { font: italic 18px Georgia, serif; }
+  .control small { font-size: 12px; color: var(--muted); margin-left: 5px; }
+  output { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; }
+  input[type=range] { width: 100%; margin: 12px 0 0; accent-color: #3359d8; cursor: pointer; }
+  button { font: inherit; color: var(--ink); background: white; border: 1px solid var(--border); border-radius: 7px; padding: 8px 13px; cursor: pointer; }
+  button:hover { background: #eef2f8; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #3359d8; outline-offset: 3px; }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 12px; }
+  .note { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 9px 24px; margin: 24px 0 12px; font-size: 13px; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .key { display: inline-block; width: 20px; height: 3px; border-radius: 2px; }
+  .area { height: 12px; width: 16px; border-radius: 2px; }
+  .plots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .plot { padding: 12px 8px 6px; min-width: 0; }
+  .plot h3 { font: italic 22px Georgia, serif; text-align: center; margin: 0 0 2px; color: var(--ink); }
+  canvas { display: block; width: 100%; height: 300px; }
+  .proof { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .metric { padding: 12px 16px; border-left: 3px solid var(--border); }
+  .metric small { display: block; color: var(--muted); font-size: 12px; }
+  .metric strong { font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .equation { padding: 14px 0 0; color: var(--muted); text-align: center; font: 16px Georgia, serif; }
+  .pdf { margin-top: 30px; }
+  .pdf-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  a { color: #2851c3; text-underline-offset: 3px; }
+  object { width: 100%; height: 82vh; min-height: 500px; border: 1px solid var(--border); border-radius: 6px; background: #f5f7fa; }
+  @media(max-width: 850px) {
+    .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .primary-controls { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .plots { grid-template-columns: 1fr; }
+    canvas { height: 320px; }
+  }
+  @media(max-width: 480px) {
+    main { padding: 18px 12px 30px; }
+    .card { padding: 14px; }
+    .plot { padding: 10px 2px 4px; }
+    .controls { gap: 18px 14px; }
+    .primary-controls { grid-template-columns: 1fr; gap: 14px; }
+    .secondary-panel { padding: 12px; }
+    .control small { display: block; margin-left: 0; }
+    .proof { grid-template-columns: 1fr; gap: 5px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Strong convexity</h1>
+  <p class="intro">Quadratic upper and lower bounds for a quartic function.</p>
+  <section class="card">
+    <div class="toolbar"><h2>Parameters</h2><button id="reset">Reset defaults</button></div>
+    <div class="controls primary-controls" id="primaryControls"></div>
+    <div class="secondary-panel">
+      <h3 class="secondary-heading">Other parameters</h3>
+      <div class="controls" id="secondaryControls"></div>
+    </div>
+    <p class="note">The sliders maintain a &lt; m<sub>x</sub> &lt; b and m ≤ c<sub>a</sub>, so m is the exact minimum curvature on the interval.</p>
+  </section>
+  <div class="legend" aria-label="Plot legend">
+    <span><i class="key" style="background:var(--blue)"></i> f — quartic</span>
+    <span><i class="key" style="background:var(--cyan)"></i> q — upper bound</span>
+    <span><i class="key" style="background:var(--purple)"></i> p — lower bound</span>
+    <span><i class="area" style="background:#f8c6c6"></i> Left discrepancy</span>
+    <span><i class="area" style="background:#bae9c7"></i> Right discrepancy</span>
+  </div>
+  <section class="plots" aria-label="Interactive function, gradient and curvature plots">
+    <article class="card plot"><h3>f(x)</h3><canvas id="functionPlot" role="img" aria-label="Quartic and its quadratic upper and lower bounds"></canvas></article>
+    <article class="card plot"><h3>f′(x)</h3><canvas id="gradientPlot" role="img" aria-label="Gradient and the parallel linear gradients of the bounds"></canvas></article>
+    <article class="card plot"><h3>f″(x)</h3><canvas id="curvaturePlot" role="img" aria-label="Curvature and constant curvature lower bound"></canvas></article>
+  </section>
+  <section class="proof" aria-label="Endpoint discrepancies and interpolated gap">
+    <div class="card metric" style="border-left-color:var(--red)"><small>R = f(a) − p(a)</small><strong id="rValue"></strong></div>
+    <div class="card metric" style="border-left-color:var(--green)"><small>G = f(b) − p(b)</small><strong id="gValue"></strong></div>
+    <div class="card metric" style="border-left-color:var(--cyan)"><small>q(z) − f(z) = (1 − α)R + αG</small><strong id="gapValue"></strong></div>
+  </section>
+  <section class="pdf card">
+    <div class="pdf-head"><h2>Derivation</h2><a id="pdfLink" target="_blank" rel="noopener">Open PDF in a new tab</a></div>
+    <object id="pdfViewer" type="application/pdf" aria-label="Strong convexity derivation">
+      <p>PDF preview unavailable. <a id="pdfFallback" target="_blank" rel="noopener">Open the derivation PDF</a>.</p>
+    </object>
+  </section>
+</main>
+<script>
+"use strict";
+
+const pdfUrl = "./derivation.pdf";
+document.getElementById("pdfViewer").data = pdfUrl;
+for (const id of ["pdfLink", "pdfFallback"]) document.getElementById(id).href = pdfUrl;
+
+const defaults = { a: 2, b: 9, mx: 5, ca: 10, m: 2.6, alpha: 0.15, ga: -20 };
+const state = {...defaults};
+const specs = [
+  ["alpha", "α", "Interpolation", 0, 1, .01],
+  ["m", "m", "Minimum curvature", -10, 40, .1],
+  ["ga", "g<sub>a</sub>", "Gradient at a", -60, 60, .5],
+  ["a", "a", "Left endpoint", -10, 25, .1],
+  ["b", "b", "Right endpoint", -9.9, 30, .1],
+  ["mx", "m<sub>x</sub>", "Location of minimum curvature", -9.9, 29.9, .1],
+  ["ca", "c<sub>a</sub>", "Curvature at a", -10, 40, .1]
+];
+const controls = new Map();
+const primaryControls = document.getElementById("primaryControls");
+const secondaryControls = document.getElementById("secondaryControls");
+const fmt = (x, digits = 4) => Math.abs(x) < 1e-9 ? "0" :
+  (Math.abs(x) >= 1e5 ? x.toExponential(3) : Number(x.toFixed(digits)).toString());
+
+for (const [key, symbol, description, min, max, step] of specs) {
+  const box = document.createElement("div");
+  box.className = "control";
+  box.innerHTML = `<label for="${key}"><span><span class="symbol">${symbol}</span><small>${description}</small></span><output id="${key}Value" for="${key}"></output></label>
+    <input type="range" id="${key}" min="${min}" max="${max}" step="${step}" value="${state[key]}" aria-label="${description}">`;
+  (["alpha", "m", "ga"].includes(key) ? primaryControls : secondaryControls).appendChild(box);
+  const input = box.querySelector("input"), output = box.querySelector("output");
+  controls.set(key, {input, output});
+  input.addEventListener("input", () => { state[key] = Number(input.value); render(); });
+}
+const snap = x => Math.round(x * 10) / 10;
+function syncControls() {
+  // Dynamic limits prevent collapse of the interval and division by zero.
+  const bounds = {
+    a: [-10, Math.min(25, snap(state.mx - .1))],
+    b: [snap(state.mx + .1), 30],
+    mx: [snap(state.a + .1), snap(state.b - .1)],
+    ca: [state.m, 40], m: [-10, state.ca]
+  };
+  for (const [key, {input, output}] of controls) {
+    if (bounds[key]) [input.min, input.max] = bounds[key];
+    input.value = state[key];
+    output.value = fmt(state[key], 2);
+  }
+}
+document.getElementById("reset").addEventListener("click", () => {
+  Object.assign(state, defaults); render();
+});
+
+// These shifted-coordinate expressions are algebraically equivalent to the
+// user's quartic coefficients, and avoid large cancelling powers of x.
+function model(s) {
+  const {a,b,mx,ca,m,alpha,ga} = s;
+  const d = a - mx, k = (ca - m) / (d*d), L = b-a, z = a + alpha*L;
+  const f = x => { const t=x-a; return ga*t + ca*t*t/2 + k*d*t*t*t/3 + k*t*t*t*t/12; };
+  const df = x => { const t=x-a; return ga + ca*t + k*d*t*t + k*t*t*t/3; };
+  const ddf = x => m + k*(x-mx)**2;
+  const p = x => f(z) + df(z)*(x-z) + m*(x-z)**2/2;
+  const dp = x => df(z) + m*(x-z);
+  const q = x => (f(a)*(b-x) + f(b)*(x-a))/L - m*(b-x)*(x-a)/2;
+  const dq = x => (f(b)-f(a))/L + m*(x-(a+b)/2);
+  return {a,b,z,m,f,df,ddf,p,dp,q,dq,R:f(a)-p(a),G:f(b)-p(b)};
+}
+const C = {b:"#1935d7", c:"#00d8f0", p:"#a620dd", r:"#dc4141", g:"#15994b"};
+const samples = (a,b,n=240) => Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
+const points = (xs,fn) => xs.map(x=>[x,fn(x)]);
+
+function plot(id, M, config) {
+  const canvas=document.getElementById(id), w=canvas.clientWidth, h=canvas.clientHeight;
+  if (!w || !h) return;
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
+  const ctx=canvas.getContext("2d"); ctx.scale(dpr,dpr);
+  const {a,b,z}=M;
+  const xs=samples(a,b), left=samples(a,z), right=samples(z,b);
+  const values=(config.domainFn ? xs.map(config.domainFn) : config.curves.flatMap(c=>xs.map(c.fn))).concat(config.extra||[]);
+  let lo=Math.min(...values), hi=Math.max(...values), span=hi-lo||Math.max(1,Math.abs(lo)*.2);
+  if (hi===lo) { lo-=span/2; hi+=span/2; }
+  const padding=config.padding ?? .09;
+  lo-=span*padding; hi+=span*padding;
+  if(config.zeroFloor && Math.min(...values)>=0) lo=0;
+  const margin={l:53,r:12,t:12,b:34};
+  const W=w-margin.l-margin.r, H=h-margin.t-margin.b;
+  const X=x=>margin.l+(x-a)/(b-a)*W;
+  const Y=y=>margin.t+(hi-y)/(hi-lo)*H;
+
+  ctx.font="italic 13px Georgia, serif"; ctx.fillStyle="#526174";
+  ctx.lineWidth=1; ctx.strokeStyle="#dce1e7";
+  // Merge very close symbolic ticks instead of drawing overlapping labels.
+  function merged(ticks, scale, threshold) {
+    const sorted=ticks.map(([v,label])=>({v,label,p:scale(v)})).sort((a,b)=>a.p-b.p);
+    const result=[];
+    for(const tick of sorted) {
+      const prev=result[result.length-1];
+      if(prev && Math.abs(tick.p-prev.p)<threshold) {
+        prev.label+=" / "+tick.label;
+      } else result.push({...tick});
+    }
+    return result;
+  }
+  const yt=merged(config.yticks,Y,15);
+  for (const {p:y,label} of yt) {
+    ctx.beginPath();ctx.moveTo(margin.l,y);ctx.lineTo(w-margin.r,y);ctx.stroke();
+    ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillText(label,margin.l-5,y,margin.l-6);
+  }
+  const xt=merged([[a,"a"],[z,"z"],[b,"b"]],X,20);
+  for(const {p:x,label} of xt) {
+    ctx.beginPath();ctx.moveTo(x,margin.t);ctx.lineTo(x,h-margin.b);ctx.stroke();
+    ctx.textAlign="center";ctx.textBaseline="top";ctx.fillText(label,x,h-margin.b+8);
+  }
+  ctx.save();ctx.beginPath();ctx.rect(margin.l,margin.t,W,H);ctx.clip();
+  function fillBetween(xs, f1, f2, color, opacity=.19) {
+    const upper=points(xs,f1), lower=points(xs,f2).reverse();
+    ctx.beginPath();for(const [i,[x,y]] of [...upper,...lower].entries()) i?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y));
+    ctx.closePath();ctx.globalAlpha=opacity;ctx.fillStyle=color;ctx.fill();ctx.globalAlpha=1;
+  }
+  if(config.fill) config.fill(fillBetween,left,right);
+  for(const c of config.curves) {
+    ctx.beginPath();for(const [i,x] of xs.entries()) i?ctx.lineTo(X(x),Y(c.fn(x))):ctx.moveTo(X(x),Y(c.fn(x)));
+    ctx.strokeStyle=c.color;ctx.lineWidth=c.width||2.8;ctx.lineJoin="round";ctx.stroke();
+  }
+  if(config.segments) for(const [x,y1,y2,color] of config.segments) {
+    ctx.beginPath();ctx.moveTo(X(x),Y(y1));ctx.lineTo(X(x),Y(y2));ctx.strokeStyle=color;ctx.lineWidth=3;ctx.stroke();
+    for (const y of [y1,y2]) {ctx.beginPath();ctx.arc(X(x),Y(y),3,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();}
+  }
+  ctx.restore();
+  ctx.strokeStyle="#8b97a7";ctx.lineWidth=1;ctx.strokeRect(margin.l,margin.t,W,H);
+}
+
+function render() {
+  syncControls();
+  const M=model(state), {a,b,z,m,f,df,ddf,p,dp,q,dq,R,G}=M;
+  plot("functionPlot",M,{
+    domainFn:f, padding:.20, // scale from f alone; independent of alpha
+    curves:[{fn:q,color:C.c},{fn:p,color:C.p},{fn:f,color:C.b}],
+    yticks:[[f(a),"f(a)"],[f(z),"f(z)"],[f(b),"f(b)"]],
+    fill:(fill,L,R)=>{fill(L,p,f,C.r);fill(R,p,f,C.g);},
+    segments:[[a,p(a),f(a),C.r],[b,p(b),f(b),C.g],[z,f(z),q(z),C.c]]
+  });
+  plot("gradientPlot",M,{
+    curves:[{fn:dp,color:C.p},{fn:dq,color:C.c},{fn:df,color:C.b}],
+    yticks:[[df(a),"f′(a)"],[df(z),"f′(z)"],[df(b),"f′(b)"],[0,"0"]],
+    extra:[0],
+    fill:(fill,L,R)=>{fill(L,()=>0,df,C.b,.15);fill(R,()=>0,dp,C.b,.15);
+      fill(L,df,dp,C.r);fill(R,dp,df,C.g);}
+  });
+  plot("curvaturePlot",M,{
+    curves:[{fn:()=>m,color:C.p,width:9},{fn:()=>m,color:C.c,width:3},{fn:ddf,color:C.b}],
+    yticks:[[0,"0"],[m,"m"]],extra:[0],zeroFloor:true
+  });
+  document.getElementById("rValue").textContent=fmt(R);
+  document.getElementById("gValue").textContent=fmt(G);
+  document.getElementById("gapValue").textContent=fmt(q(z)-f(z));
+}
+new ResizeObserver(render).observe(document.querySelector(".plots"));
+render();
+</script>
+</body>
+</html>
