@@ -73,11 +73,19 @@
     .plot {
       padding: 5px 8px 2px;
       /* Three 3:2 cards consume twice their width in vertical space.
-         Reserve 210px for the header, gaps, and three-row slider dock. */
-      width: min(100%, max(180px, calc((100vh - 210px) / 2)));
-      width: min(100%, max(180px, calc((100svh - 210px - env(safe-area-inset-bottom, 0px)) / 2)));
+         Reserve only the dock (~104px), two gaps (12px), and a little
+         breathing room. The page heading can scroll out of view. */
+      width: min(100%, max(180px, calc((100vh - 120px) / 2)));
+      width: min(100%, max(180px, calc((100svh - 120px - env(safe-area-inset-bottom, 0px)) / 2)));
+      display: grid; grid-template-columns: 19px minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
     }
-    .plot h3 { font-size: 17px; margin: 0; }
+    .plot h3 {
+      font-size: 17px; margin: 0; line-height: 1;
+      writing-mode: vertical-rl; transform: rotate(180deg);
+      align-self: center; justify-self: center;
+    }
+    .plot canvas { width: 100%; height: 100%; min-width: 0; min-height: 0; }
 
     /* Only the primary sliders travel with the viewport. The slot
        keeps the normal panel's height stable while they are docked. */
@@ -406,6 +414,53 @@ window.addEventListener("resize", scheduleDock, {passive:true});
 new ResizeObserver(() => { render(); scheduleDock(); }).observe(plots);
 render();
 updateDock();
+
+// On a narrow first load, briefly show the heading, then reveal the whole
+// graph stack if it can fit above the dock. Never interrupt user interaction,
+// a restored scroll position, or a direct link to another part of the page.
+if (mobile.matches && window.scrollY <= 1 && !location.hash) {
+  const cancelEvents = ["pointerdown", "touchstart", "wheel", "keydown"];
+  let timer, introFrame = 0;
+  const cancelIntroScroll = () => {
+    clearTimeout(timer);
+    if (introFrame) cancelAnimationFrame(introFrame);
+    for (const event of cancelEvents)
+      window.removeEventListener(event, cancelIntroScroll);
+  };
+  timer = setTimeout(() => {
+    if (!mobile.matches || window.scrollY > 1 || location.hash) {
+      cancelIntroScroll();
+      return;
+    }
+    const rect = plots.getBoundingClientRect();
+    const dockHeight = primaryControls.classList.contains("docked")
+      ? primaryControls.getBoundingClientRect().height : 0;
+    const available = window.innerHeight - dockHeight;
+    if (rect.top > 2 && rect.bottom > available && rect.height <= available + 2) {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const from = window.scrollY, to = from + rect.top;
+      if (reduceMotion) {
+        window.scrollTo({top: to, behavior: "auto"});
+        cancelIntroScroll();
+        return;
+      }
+      // A gentle 1.5-second cosine ease-in/ease-out instead of the
+      // browser's much faster default smooth scroll.
+      const start = performance.now(), duration = 1500;
+      function animateIntro(now) {
+        if (!mobile.matches) { cancelIntroScroll(); return; }
+        const t = Math.min(1, Math.max(0, (now-start)/duration));
+        const blend = (1-Math.cos(Math.PI*t))/2;
+        window.scrollTo({top: from+(to-from)*blend, behavior:"auto"});
+        if (t < 1) introFrame = requestAnimationFrame(animateIntro);
+        else cancelIntroScroll();
+      }
+      introFrame = requestAnimationFrame(animateIntro);
+    } else cancelIntroScroll();
+  }, 900);
+  for (const event of cancelEvents)
+    window.addEventListener(event, cancelIntroScroll, {passive:true, once:true});
+}
 </script>
 </body>
 </html>
