@@ -38,7 +38,8 @@
   .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 12px; }
   .note { color: var(--muted); font-size: 12px; margin: 12px 0 0; }
   .legend { display: flex; flex-wrap: wrap; gap: 9px 24px; margin: 24px 0 12px; font-size: 13px; }
-  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend > span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend .math { font: italic 1.08em Georgia, "Times New Roman", serif; }
   .key { display: inline-block; width: 20px; height: 3px; border-radius: 2px; }
   .area { height: 12px; width: 16px; border-radius: 2px; }
   .plots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -116,11 +117,11 @@
     <p class="note">The sliders maintain a &lt; m<sub>x</sub> &lt; b and m ≤ c<sub>a</sub>, so m is the exact minimum curvature on the interval.</p>
   </section>
   <div class="legend" aria-label="Plot legend">
-    <span><i class="key" style="background:var(--blue)"></i> f — quartic</span>
-    <span><i class="key" style="background:var(--cyan)"></i> q — upper bound</span>
-    <span><i class="key" style="background:var(--purple)"></i> p — lower bound</span>
-    <span><i class="area" style="background:#f8c6c6"></i> Left discrepancy</span>
-    <span><i class="area" style="background:#bae9c7"></i> Right discrepancy</span>
+    <span><i class="key" style="background:var(--blue)"></i><span><i class="math">f</i> — quartic</span></span>
+    <span><i class="key" style="background:var(--cyan)"></i><span><i class="math">q</i> — upper bound</span></span>
+    <span><i class="key" style="background:var(--purple)"></i><span><i class="math">p</i> — lower bound</span></span>
+    <span><i class="area" style="background:#f8c6c6"></i><span><i class="math">x &lt; z</i> discrepancy</span></span>
+    <span><i class="area" style="background:#bae9c7"></i><span><i class="math">z &lt; x</i> discrepancy</span></span>
   </div>
   <section class="plots" aria-label="Interactive function, gradient and curvature plots">
     <article class="card plot"><h3>f(x)</h3><canvas id="functionPlot" role="img" aria-label="Quartic and its quadratic upper and lower bounds"></canvas></article>
@@ -147,12 +148,12 @@ const pdfUrl = "./derivation.pdf";
 document.getElementById("pdfViewer").data = pdfUrl;
 for (const id of ["pdfLink", "pdfFallback"]) document.getElementById(id).href = pdfUrl;
 
-const defaults = { a: 2, b: 9, mx: 5, ca: 10, m: 1.2, alpha: 0.83, ga: -15.5 };
+const defaults = { a: 0, b: 13.5, mx: 5, ca: 10, m: 1.2, alpha: 0.8, ga: -30 };
 const state = {...defaults};
 const specs = [
   ["alpha", "α", "Interpolation", 0, 1, .01],
+  ["ga", "g<sub>a</sub>", "Gradient at a", -100, 20, .5],
   ["m", "m", "Minimum curvature", -10, 40, .1],
-  ["ga", "g<sub>a</sub>", "Gradient at a", -60, 60, .5],
   ["a", "a", "Left endpoint", -10, 25, .1],
   ["b", "b", "Right endpoint", -9.9, 30, .1],
   ["mx", "m<sub>x</sub>", "Location of minimum curvature", -9.9, 29.9, .1],
@@ -169,7 +170,7 @@ for (const [key, symbol, description, min, max, step] of specs) {
   box.className = "control";
   box.innerHTML = `<label for="${key}"><span><span class="symbol">${symbol}</span><small>${description}</small></span><output id="${key}Value" for="${key}"></output></label>
     <input type="range" id="${key}" min="${min}" max="${max}" step="${step}" value="${state[key]}" aria-label="${description}">`;
-  (["alpha", "m", "ga"].includes(key) ? primaryControls : secondaryControls).appendChild(box);
+  (["alpha", "ga", "m"].includes(key) ? primaryControls : secondaryControls).appendChild(box);
   const input = box.querySelector("input"), output = box.querySelector("output");
   controls.set(key, {input, output});
   input.addEventListener("input", () => { state[key] = Number(input.value); render(); });
@@ -193,6 +194,27 @@ document.getElementById("reset").addEventListener("click", () => {
   Object.assign(state, defaults); render();
 });
 
+// Minimise a differentiable function over a closed interval. The supplied
+// knots divide the interval into regions where its derivative is monotone.
+// Each region can therefore contain at most one isolated stationary minimum.
+function minimumOnInterval(fn, derivative, knots) {
+  let best = knots[0];
+  const consider = x => { if (fn(x) < fn(best)) best = x; };
+  for (const x of knots) consider(x);
+  for (let i=1; i<knots.length; i++) {
+    let left=knots[i-1], right=knots[i], dl=derivative(left), dr=derivative(right);
+    if (dl === 0 || dr === 0 || Math.sign(dl) === Math.sign(dr)) continue;
+    for (let j=0; j<60; j++) {
+      const mid=(left+right)/2, dm=derivative(mid);
+      if (dm === 0 || mid === left || mid === right) { left=right=mid; break; }
+      if (Math.sign(dm) === Math.sign(dl)) { left=mid; dl=dm; }
+      else right=mid;
+    }
+    consider((left+right)/2);
+  }
+  return [best, fn(best)];
+}
+
 // These shifted-coordinate expressions are algebraically equivalent to the
 // user's quartic coefficients, and avoid large cancelling powers of x.
 function model(s) {
@@ -205,7 +227,17 @@ function model(s) {
   const dp = x => df(z) + m*(x-z);
   const q = x => (f(a)*(b-x) + f(b)*(x-a))/L - m*(b-x)*(x-a)/2;
   const dq = x => (f(b)-f(a))/L + m*(x-(a+b)/2);
-  return {a,b,z,m,f,df,ddf,p,dp,q,dq,R:f(a)-p(a),G:f(b)-p(b)};
+  // Curvature zeros partition f′ into monotone intervals, including m<0.
+  const knots = [a,b];
+  if (k > 0 && m < 0) {
+    const radius = Math.sqrt(-m/k);
+    for (const x of [mx-radius,mx+radius]) if (x>a && x<b) knots.push(x);
+    knots.sort((x,y)=>x-y);
+  }
+  const fMin = minimumOnInterval(f,df,knots);
+  const qMinX = m > 0 ? Math.max(a,Math.min(b,a-dq(a)/m)) : (q(a)<=q(b)?a:b);
+  const qMin = [qMinX,q(qMinX)];
+  return {a,b,z,m,f,df,ddf,p,dp,q,dq,fMin,qMin,R:f(a)-p(a),G:f(b)-p(b)};
 }
 const C = {b:"#1935d7", c:"#00d8f0", p:"#a620dd", r:"#dc4141", g:"#15994b"};
 const samples = (a,b,n=240) => Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
@@ -266,9 +298,9 @@ function plot(id, M, config) {
     ctx.beginPath();for(const [i,x] of xs.entries()) i?ctx.lineTo(X(x),Y(c.fn(x))):ctx.moveTo(X(x),Y(c.fn(x)));
     ctx.strokeStyle=c.color;ctx.lineWidth=c.width||2.8;ctx.lineJoin="round";ctx.stroke();
   }
-  if(config.segments) for(const [x,y1,y2,color] of config.segments) {
-    ctx.beginPath();ctx.moveTo(X(x),Y(y1));ctx.lineTo(X(x),Y(y2));ctx.strokeStyle=color;ctx.lineWidth=3;ctx.stroke();
-    for (const y of [y1,y2]) {ctx.beginPath();ctx.arc(X(x),Y(y),3,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();}
+  if(config.segments) for(const [x1,y1,x2,y2,color,radius=3] of config.segments) {
+    ctx.beginPath();ctx.moveTo(X(x1),Y(y1));ctx.lineTo(X(x2),Y(y2));ctx.strokeStyle=color;ctx.lineWidth=3;ctx.stroke();
+    for (const [x,y] of [[x1,y1],[x2,y2]]) {ctx.beginPath();ctx.arc(X(x),Y(y),radius,0,2*Math.PI);ctx.fillStyle=color;ctx.fill();}
   }
   ctx.restore();
   ctx.strokeStyle="#8b97a7";ctx.lineWidth=1;ctx.strokeRect(margin.l,margin.t,W,H);
@@ -276,13 +308,18 @@ function plot(id, M, config) {
 
 function render() {
   syncControls();
-  const M=model(state), {a,b,z,m,f,df,ddf,p,dp,q,dq,R,G}=M;
+  const M=model(state), {a,b,z,m,f,df,ddf,p,dp,q,dq,fMin,qMin,R,G}=M;
   plot("functionPlot",M,{
     domainFn:f, padding:.20, // scale from f alone; independent of alpha
     curves:[{fn:q,color:C.c},{fn:p,color:C.p},{fn:f,color:C.b}],
     yticks:[[f(a),"f(a)"],[f(z),"f(z)"],[f(b),"f(b)"]],
     fill:(fill,L,R)=>{fill(L,p,f,C.r);fill(R,p,f,C.g);},
-    segments:[[a,p(a),f(a),C.r],[b,p(b),f(b),C.g],[z,f(z),q(z),C.c]]
+    segments:[
+      [a,p(a),a,f(a),C.r],
+      [b,p(b),b,f(b),C.g],
+      [z,f(z),z,q(z),C.c,5],
+      [...fMin,...qMin,"#000000",5]
+    ]
   });
   plot("gradientPlot",M,{
     curves:[{fn:dp,color:C.p},{fn:dq,color:C.c},{fn:df,color:C.b}],
