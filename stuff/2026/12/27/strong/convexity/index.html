@@ -116,7 +116,7 @@ const pdfUrl = "./derivation.pdf";
 document.getElementById("pdfViewer").data = pdfUrl;
 for (const id of ["pdfLink", "pdfFallback"]) document.getElementById(id).href = pdfUrl;
 
-const defaults = { a: 2, b: 9, mx: 5, ca: 10, m: 2.6, alpha: 0.15, ga: -20 };
+const defaults = { a: 2, b: 9, mx: 5, ca: 10, m: 1.2, alpha: 0.83, ga: -15.5 };
 const state = {...defaults};
 const specs = [
   ["alpha", "α", "Interpolation", 0, 1, .01],
